@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime QR Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'anime-pink': '#ff69b4',
+                        'anime-purple': '#9b5de5',
+                        'anime-blue': '#00bbf9',
+                        'anime-cyan': '#00f5d4',
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(155, 93, 229, 0.5)' },
+                            '50%': { boxShadow: '0 0 40px rgba(155, 93, 229, 0.8)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, rgba(155, 93, 229, 0.9), rgba(0, 187, 249, 0.9));
+            padding: 2px;
+            border-radius: 1rem;
+        }
+        
+        .gradient-border-inner {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: calc(1rem - 2px);
+        }
+        
+        .anime-thumb {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .anime-thumb:hover {
+            transform: scale(1.1) rotate(2deg);
+        }
+        
+        .anime-thumb.selected {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.8), 0 0 50px rgba(155, 93, 229, 0.5);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff69b4 0%, #9b5de5 50%, #00bbf9 100%);
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(155, 93, 229, 0.4);
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .floating-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float-shape 20s ease-in-out infinite;
+        }
+        
+        .shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #ff69b4, #ff85c1);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+        
+        .shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #9b5de5, #00bbf9);
+            top: 50%;
+            right: -50px;
+            animation-delay: -5s;
+        }
+        
+        .shape:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #00bbf9, #00f5d4);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float-shape {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, 30px) rotate(90deg); }
+            50% { transform: translate(0, 60px) rotate(180deg); }
+            75% { transform: translate(-30px, 30px) rotate(270deg); }
+        }
+        
+        .qr-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(155, 93, 229, 0.1);
+        }
+        
+        .input-styled {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .input-styled:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #9b5de5;
+            box-shadow: 0 0 20px rgba(155, 93, 229, 0.3);
+            outline: none;
+        }
+        
+        .upload-zone {
+            border: 2px dashed rgba(155, 93, 229, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .upload-zone:hover {
+            border-color: #ff69b4;
+            background: rgba(255, 105, 180, 0.1);
+        }
+        
+        /* Wallet dropdown options styling - fix visibility issue */
+        #wallet option {
+            background-color: #1a1a2e;
+            color: white;
+            padding: 8px;
+        }
+        
+        #wallet option:hover, #wallet option:focus {
+            background-color: #2a2a4e;
+        }
+        
+        #wallet option:checked {
+            background-color: #9b5de5;
+            color: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 flex justify-center items-start py-10 px-4">
+    <!-- Floating Background Shapes -->
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container relative z-10 max-w-md w-full">
+        <!-- Header with Icon -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 mb-4 animate-float shadow-2xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                Anime QR Generator
+            </h1>
+            <p class="text-gray-400 mt-2 text-sm">Create beautiful QR codes with anime backgrounds</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="gradient-border">
+            <div class="gradient-border-inner p-6 md:p-8">
+                <!-- Wallet selection -->
+                <div class="mb-6">
+                    <label for="wallet" class="block text-sm font-medium text-gray-300 mb-2">
+                        <span class="inline-flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                            </svg>
+                            Select Wallet
+                        </span>
+                    </label>
+                    <select id="wallet" class="input-styled w-full px-4 py-3 rounded-xl text-white appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20fill%3d%22none%22%20viewBox%3d%220%200%2024%2024%22%20stroke%3d%22%239b5de5%22%3e%3cpath%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%20stroke-width%3d%222%22%20d%3d%22M19%209l-7%207-7-7%22%2f%3e%3c%2fsvg%3e')] bg-no-repeat bg-[right_0.75rem_center] bg-[length:1.5rem]">
+                        <option value="">--Choose Wallet--</option>
+                        <option value="bKash">bKash</option>
+                        <option value="Nagad">Nagad</option>
+                        <option value="Rocket">Rocket</option>
+                    </select>
+                </div>
+
+                <!-- Number input -->
+                <div class="mb-6">
+                    <label for="number" class="block text-sm font-medium text-gray-300 mb-2">
+                        <span class="inline-flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            Mobile Number (11 digits)
+                        </span>
+                    </label>
+                    <input type="text" id="number" placeholder="017XXXXXXXX" maxlength="11"
+                        class="input-styled w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+                </div>
+
+                <!-- Label input -->
+                <div class="mb-6">
+                    <label for="label" class="block text-sm font-medium text-gray-300 mb-2">
+                        <span class="inline-flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                            </svg>
+                            Label (Optional)
+                        </span>
+                    </label>
+                    <input type="text" id="label" placeholder="Your Name or Label"
+                        class="input-styled w-full px-4 py-3 rounded-xl text-white placeholder-gray-500">
+                </div>
+
+                <!-- Anime thumbnails -->
+                <div class="mb-6">
+                    <p class="block text-sm font-medium text-gray-300 mb-3">
+                        <span class="inline-flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Select Anime Background
+                        </span>
+                    </p>
+                    <div class="flex gap-3 flex-wrap">
+                        <img src="assets/anime1.jpg" alt="Anime 1" class="anime-thumb selected w-16 h-16 md:w-20 md:h-20 object-cover rounded-xl cursor-pointer border-2 border-transparent"
+                            data-bg="anime1.jpg">
+                        <img src="assets/anime2.jpg" alt="Anime 2" class="anime-thumb w-16 h-16 md:w-20 md:h-20 object-cover rounded-xl cursor-pointer border-2 border-transparent"
+                            data-bg="anime2.jpg">
+                    </div>
+                </div>
+
+                <!-- Custom upload -->
+                <div class="mb-8">
+                    <button type="button" id="upload-btn" 
+                        class="upload-zone w-full py-4 px-6 rounded-xl text-gray-300 hover:text-white transition-all flex items-center justify-center gap-3 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span>Upload Custom Anime Image</span>
+                    </button>
+                    <input type="file" id="anime-upload" accept="image/*" style="display:none;">
+                    <p id="file-name" class="mt-2 text-xs text-purple-400 text-center"></p>
+                </div>
+
+                <!-- Generate button -->
+                <button id="generate-btn" 
+                    class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg">
+                    <span class="inline-flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Generate Anime QR
+                    </span>
+                </button>
+
+                <!-- QR Preview -->
+                <div id="qr-preview" class="hidden mt-8">
+                    <div class="qr-container rounded-2xl p-4 animate-pulse-glow">
+                        <canvas id="qr-canvas" width="280" height="280" class="w-full rounded-xl"></canvas>
+                    </div>
+                    <button id="download-btn" 
+                        class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold hover:from-emerald-400 hover:to-teal-400 transition-all flex items-center justify-center gap-2 shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download QR Code
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-gray-500 text-xs mt-6">
+            Made with <span class="text-pink-500">❤</span> for anime lovers
+        </p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
